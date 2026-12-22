@@ -110,7 +110,7 @@ function check(n, c, d) { results.push(!!c); console.log((c ? "PASS " : "FAIL ")
     check("micro : le texte reconnu arrive dans le champ (sans envoi automatique)", (await page.inputValue("#message")) === "liste mes fichiers");
     await page.fill("#message", "");
 
-    await page.click(".settings summary");
+    await page.click("#open-settings");
     await page.uncheck('[data-perm="files"]'); await page.waitForTimeout(60);
     const c3 = await calls(page);
     check("interrupteur de permission → perm.set envoyé", c3[c3.length - 1].action === "perm.set" && c3[c3.length - 1].p.key === "files" && c3[c3.length - 1].p.value === false, c3[c3.length - 1]);

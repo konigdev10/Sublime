@@ -196,6 +196,23 @@
   });
 
   /* ---------- réglages ---------- */
+  var settingsView = $("settings-view"), openSettingsBtn = $("open-settings"), closeSettingsBtn = $("close-settings");
+  function openSettings() {
+    if (!settingsView) return;
+    settingsView.hidden = false;
+    if (closeSettingsBtn) closeSettingsBtn.focus();
+  }
+  function closeSettings() {
+    if (!settingsView || settingsView.hidden) return;
+    settingsView.hidden = true;
+    if (openSettingsBtn) openSettingsBtn.focus();
+  }
+  if (openSettingsBtn) openSettingsBtn.addEventListener("click", openSettings);
+  if (closeSettingsBtn) closeSettingsBtn.addEventListener("click", closeSettings);
+  if (settingsView) {
+    settingsView.addEventListener("click", function (e) { if (e.target === settingsView) closeSettings(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !settingsView.hidden && dlg.hidden) closeSettings(); });
+  }
   var permBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-perm]"));
   function refreshPerms(data) {
     if (!data) return;
@@ -208,6 +225,13 @@
     });
   });
   $("pick").addEventListener("click", function () { submit("choisis le dossier de travail"); });
+  var allFilesBtn = $("all-files");
+  if (allFilesBtn) {
+    allFilesBtn.addEventListener("click", async function () {
+      var r = await nativeCall("perm.allFiles", {});
+      setStatus(r.ok ? r.text : ("Impossible : " + r.text));
+    });
+  }
   var av = $("autovoice");
   av.checked = autoVoice;
   av.addEventListener("change", function () {

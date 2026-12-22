@@ -1,5 +1,6 @@
 package com.sublime.assistant
 
+import android.Manifest
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import org.json.JSONObject
@@ -53,9 +54,13 @@ class Bridge(private val act: MainActivity, private val webView: WebView) {
 
     private fun groupOf(action: String): String? = when {
         action.startsWith("fs.") -> "files"
-        action.startsWith("app.") || action.startsWith("settings.") || action.startsWith("torch.") -> "apps"
-        action.startsWith("reminder.") || action.startsWith("timer.") || action.startsWith("alarm.") -> "reminders"
-        action == "dial" -> "calls"
+        action.startsWith("app.") || action.startsWith("settings.") || action.startsWith("torch.") ||
+            action.startsWith("battery.") || action.startsWith("device.") ||
+            action.startsWith("volume.") || action.startsWith("brightness.") ||
+            action == "url.open" || action == "share.text" || action == "perm.allFiles" -> "apps"
+        action.startsWith("reminder.") || action.startsWith("timer.") || action.startsWith("alarm.") ||
+            action.startsWith("calendar.") -> "reminders"
+        action == "dial" || action.startsWith("contact.") || action == "call.direct" -> "calls"
         action.startsWith("tts.") || action.startsWith("stt.") -> "voice"
         else -> null
     }
@@ -99,9 +104,60 @@ class Bridge(private val act: MainActivity, private val webView: WebView) {
             "app.open" -> finish(Res.ok(phone.openApp(p.optString("name", ""))))
             "settings.open" -> finish(Res.ok(phone.openSettings(p.optString("which", "general"))))
             "torch.set" -> finish(Res.ok(phone.torch(p.optBoolean("on", false))))
+            "battery.status" -> finish(Res.ok(phone.batteryStatus()))
+            "device.info" -> finish(Res.ok(phone.deviceInfo()))
+            "volume.get" -> finish(Res.ok(phone.volumeGet(p.optString("stream", "media"))))
+            "volume.set" -> finish(Res.ok(phone.volumeSet(p.optString("mode", "set"), p.optInt("level", 50), p.optString("stream", "media"))))
+            "brightness.set" -> finish(Res.ok(phone.brightnessSet(p.optInt("level", 50))))
+            "url.open" -> finish(Res.ok(phone.openUrl(p.optString("url", ""))))
+            "share.text" -> finish(Res.ok(phone.shareText(p.optString("text", ""))))
+            "perm.allFiles" -> finish(Res.ok(phone.openAllFilesPermission()))
             "timer.set" -> finish(Res.ok(phone.timer(p.optInt("seconds", 0))))
             "alarm.set" -> finish(Res.ok(phone.alarm(p.optInt("hour", -1), p.optInt("minute", -1))))
             "dial" -> finish(Res.ok(phone.dial(p.optString("number", ""))))
+            "call.direct" -> act.ensurePermission(Manifest.permission.CALL_PHONE) { _ ->
+                try {
+                    finish(Res.ok(phone.callDirectOrDial(p.optString("number", ""))))
+                } catch (e: OpError) {
+                    finish(Res.fail(e.message ?: "Erreur."))
+                }
+            }
+            "contact.find" -> act.ensurePermission(Manifest.permission.READ_CONTACTS) { granted ->
+                if (!granted) {
+                    finish(Res.fail("Autorise l'accès aux contacts pour rechercher un numéro."))
+                } else {
+                    try {
+                        finish(Res.ok(phone.formatContacts(p.optString("query", ""))))
+                    } catch (e: OpError) {
+                        finish(Res.fail(e.message ?: "Erreur."))
+                    }
+                }
+            }
+            "contact.call" -> act.ensurePermission(Manifest.permission.READ_CONTACTS) { granted ->
+                if (!granted) {
+                    finish(Res.fail("Autorise l'accès aux contacts pour appeler par nom."))
+                } else {
+                    act.ensurePermission(Manifest.permission.CALL_PHONE) { _ ->
+                        try {
+                            finish(Res.ok(phone.callContact(p.optString("name", ""))))
+                        } catch (e: OpError) {
+                            finish(Res.fail(e.message ?: "Erreur."))
+                        }
+                    }
+                }
+            }
+            "calendar.list" -> act.ensurePermission(Manifest.permission.READ_CALENDAR) { granted ->
+                if (!granted) {
+                    finish(Res.fail("Autorise l'accès au calendrier pour lire tes événements."))
+                } else {
+                    try {
+                        finish(Res.ok(phone.calendarList()))
+                    } catch (e: OpError) {
+                        finish(Res.fail(e.message ?: "Erreur."))
+                    }
+                }
+            }
+            "calendar.add" -> finish(Res.ok(phone.calendarAdd(p.optString("title", ""), p.optLong("atMs", 0L))))
 
             "reminder.add" -> {
                 val at = p.optLong("atMs", 0L)

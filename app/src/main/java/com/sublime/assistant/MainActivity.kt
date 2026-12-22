@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var folderCb: ((Uri?) -> Unit)? = null
     private var listenCb: ((String?, String?) -> Unit)? = null
     private var notifCb: ((Boolean) -> Unit)? = null
+    private var permCb: ((Boolean) -> Unit)? = null
 
     private val folderLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -58,10 +59,17 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             cb?.invoke(granted)
         }
 
+    private val permLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val cb = permCb
+            permCb = null
+            cb?.invoke(granted)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
-        webView.setBackgroundColor(Color.parseColor("#101722"))
+        webView.setBackgroundColor(Color.parseColor("#131314"))
         setContentView(webView)
         tts = TextToSpeech(this, this)
         setupWebView()
@@ -122,6 +130,22 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 val c = listenCb
                 listenCb = null
                 c?.invoke(null, "La reconnaissance vocale n'est pas disponible sur cet appareil.")
+            }
+        }
+    }
+
+    fun ensurePermission(permission: String, cb: (Boolean) -> Unit) {
+        runOnUiThread {
+            if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+                cb(true)
+            } else {
+                permCb = cb
+                try {
+                    permLauncher.launch(permission)
+                } catch (e: Exception) {
+                    permCb = null
+                    cb(false)
+                }
             }
         }
     }

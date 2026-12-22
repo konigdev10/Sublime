@@ -2,54 +2,123 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#101722">
+<meta name="theme-color" content="#131314">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234285f4'/%3E%3Cstop offset='50%25' stop-color='%239b72cb'/%3E%3Cstop offset='100%25' stop-color='%23d96570'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M16 1C16 9.5 22.5 16 31 16C22.5 16 16 22.5 16 31C16 22.5 9.5 16 1 16C9.5 16 16 9.5 16 1Z'/%3E%3C/svg%3E">
 <title>Sublime</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="ambient" aria-hidden="true"></div>
 <header>
-  <div class="mark" aria-hidden="true">S</div>
-  <div><h1>SUBLIME</h1><p>Assistant personnel • 100 % local, sans Internet</p></div>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+        <defs>
+          <linearGradient id="sparkGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285f4"/>
+            <stop offset="52%" stop-color="#9b72cb"/>
+            <stop offset="100%" stop-color="#d96570"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 1C16 9.5 22.5 16 31 16C22.5 16 16 22.5 16 31C16 22.5 9.5 16 1 16C9.5 16 16 9.5 16 1Z" fill="url(#sparkGrad)"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>Sublime</h1>
+      <p class="subtitle">Assistant personnel local</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="badge">Hors ligne</span>
+    <button type="button" id="open-settings" class="icon-btn header-icon-btn" aria-label="Réglages et permissions" title="Réglages et permissions">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
 </header>
+
 <main>
   <div id="banner" class="banner" role="alert" hidden></div>
   <section id="chat" aria-live="polite" aria-label="Conversation"></section>
-  <div class="chips">
-    <button type="button" data-say="aide">Aide</button>
-    <button type="button" data-say="liste mes fichiers">Mes fichiers</button>
-    <button type="button" data-say="mes rappels">Mes rappels</button>
-    <button type="button" data-say="journal">Journal</button>
-  </div>
-  <form id="form">
-    <input id="message" autocomplete="off" placeholder="Écris à Sublime…" aria-label="Message">
-    <button type="button" id="mic" aria-label="Parler">Micro</button>
-    <button type="submit">Envoyer</button>
-  </form>
-  <div class="actions">
-    <button id="stop" type="button">Arrêt</button>
-    <button id="voice" type="button">Lire / arrêter la lecture</button>
-    <button id="clear" type="button">Effacer la conversation</button>
-  </div>
-  <p id="status" class="status" role="status"></p>
 
-  <details class="settings" id="settings">
-    <summary>Réglages et permissions</summary>
-    <div class="row">
-      <button type="button" id="pick">Choisir le dossier de travail</button>
-      <span class="folder" id="folder">Aucun dossier choisi</span>
+  <div class="dock">
+    <div class="chips" role="group" aria-label="Raccourcis">
+      <button type="button" data-say="aide">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>
+        <span>Aide</span>
+      </button>
+      <button type="button" data-say="liste mes fichiers">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Mes fichiers</span>
+      </button>
+      <button type="button" data-say="mes rappels">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+        <span>Mes rappels</span>
+      </button>
+      <button type="button" data-say="journal">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Journal</span>
+      </button>
     </div>
-    <p class="note">Sublime ne touche qu'à ce dossier. Choisis ou crée un sous-dossier (par exemple « Sublime » dans Documents). Android refuse parfois les dossiers racine comme « Téléchargements ».</p>
-    <label class="check"><input type="checkbox" data-perm="files"> Fichiers (lister, renommer, déplacer…)</label>
-    <label class="check"><input type="checkbox" data-perm="apps"> Applications, réglages, lampe</label>
-    <label class="check"><input type="checkbox" data-perm="reminders"> Rappels, minuteur, alarme</label>
-    <label class="check"><input type="checkbox" data-perm="calls"> Ouvrir le composeur d'appel</label>
-    <label class="check"><input type="checkbox" data-perm="voice"> Voix (lecture et micro)</label>
-    <label class="check"><input type="checkbox" id="autovoice"> Lire les réponses à voix haute</label>
-  </details>
-  <p class="note">Aucune connexion Internet : rien ne quitte ton téléphone. Les suppressions vont d'abord à la corbeille. Toute action est inscrite dans le journal.</p>
+
+    <form id="form" class="composer">
+      <input id="message" autocomplete="off" placeholder="Demande à Sublime…" aria-label="Message">
+      <div class="composer-tools">
+        <button type="button" id="mic" class="icon-btn" aria-label="Parler" title="Parler">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span class="sr-only">Micro</span>
+        </button>
+        <button type="submit" class="send-btn" aria-label="Envoyer" title="Envoyer">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span class="sr-only">Envoyer</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="actions">
+      <button id="stop" type="button">Arrêt</button>
+      <button id="voice" type="button">Lire / arrêter</button>
+      <button id="clear" type="button">Effacer</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </div>
 </main>
+
+<div id="settings-view" class="settings-view" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="settings-panel">
+    <div class="settings-header">
+      <button type="button" id="close-settings" class="icon-btn" aria-label="Retour" title="Retour">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h2 id="settings-title">Réglages et permissions</h2>
+    </div>
+    <div class="settings-body" id="settings">
+      <div class="settings-card">
+        <div class="row">
+          <button type="button" id="pick" class="pick-btn">Choisir le dossier de travail</button>
+          <span class="folder" id="folder">Aucun dossier choisi</span>
+        </div>
+        <div class="row">
+          <button type="button" id="all-files" class="pick-btn">Autoriser l'accès à tous les fichiers</button>
+        </div>
+        <p class="note">Sublime ne touche qu'au dossier choisi par défaut. Le bouton ci-dessus ouvre l'écran Android pour autoriser l'accès complet aux fichiers si tu le souhaites.</p>
+      </div>
+      <div class="settings-card">
+        <div class="perm-list">
+          <label class="check"><span>Fichiers (lister, renommer, déplacer…)</span><input type="checkbox" data-perm="files"></label>
+          <label class="check"><span>Applications, réglages, lampe</span><input type="checkbox" data-perm="apps"></label>
+          <label class="check"><span>Rappels, minuteur, alarme</span><input type="checkbox" data-perm="reminders"></label>
+          <label class="check"><span>Ouvrir le composeur d'appel</span><input type="checkbox" data-perm="calls"></label>
+          <label class="check"><span>Voix (lecture et micro)</span><input type="checkbox" data-perm="voice"></label>
+          <label class="check"><span>Lire les réponses à voix haute</span><input type="checkbox" id="autovoice"></label>
+        </div>
+      </div>
+      <p class="note settings-privacy">Aucune connexion Internet : rien ne quitte ton téléphone. Les suppressions vont d'abord à la corbeille et chaque action est inscrite dans le journal.</p>
+    </div>
+  </div>
+</div>
+
 <div id="confirm" class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" hidden>
   <div class="confirm-box">
     <p id="confirm-text"></p>
@@ -59,6 +128,7 @@
     </div>
   </div>
 </div>
+
 <script src="core.js"></script>
 <script src="actions.js"></script>
 <script src="app-android.js"></script>

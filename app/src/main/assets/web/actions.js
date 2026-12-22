@@ -25,11 +25,16 @@
     "• renomme en série les .jpg avec le préfixe Vacances\n" +
     "• choisis le dossier de travail / quel est mon dossier de travail\n" +
     "Téléphone :\n" +
-    "• ouvre WhatsApp / ouvre les réglages wifi\n" +
+    "• ouvre WhatsApp / ouvre les réglages wifi / ouvre https://google.com\n" +
+    "• batterie / infos téléphone (stockage libre, version Android)\n" +
+    "• volume 60% / monte le son / baisse le son / coupe le son\n" +
+    "• luminosité 50% / luminosité max\n" +
     "• minuteur 10 minutes / réveille-moi à 6h30\n" +
     "• rappelle-moi dans 20 minutes de boire de l'eau / rappelle-moi demain à 8h de réviser\n" +
     "• mes rappels / annule mes rappels\n" +
-    "• appelle 242 06 123 45 67 (ouvre le composeur, c'est toi qui appuies sur appeler)\n" +
+    "• mon agenda / mes événements / ajoute un événement Réunion demain à 10h\n" +
+    "• cherche contact Jean / appelle maman / appelle 242 06 123 45 67\n" +
+    "• partage Bonjour tout le monde\n" +
     "• allume la lampe / éteins la lampe\n" +
     "Sécurité :\n" +
     "• journal (liste de mes dernières actions) / permissions\n" +
@@ -347,6 +352,11 @@
         confirm: "Mettre « " + tName + " » à la corbeille ? (tu pourras le récupérer avec « restaure " + tName + " »)",
         label: "Corbeille : " + tName };
     }
+    m = f.match(/^(?:cherche|trouve|recherche)(?: le| un)? contact (.+)$/) || f.match(/^(?:quel est le )?numero de (.+)$/);
+    if (m) {
+      var cQuery = clean(p.raw.slice(f.length - m[1].length));
+      return { action: "contact.find", params: { query: cQuery }, label: "Contact : " + cQuery };
+    }
     m = f.match(/^(?:cherche|trouve|recherche|retrouve)(?: moi)? (?:le |la |les |mon |ma |mes )?(?:fichiers? |dossiers? |documents? )?(.+?)(?: dans (?:le dossier |le |la )?(.+))?$/);
     if (m && !/^(?:sur |dans |en memoire)/.test(m[1])) {
       var qStart = f.indexOf(m[1], 4);
@@ -356,6 +366,60 @@
     }
 
     /* --- téléphone --- */
+    if (/^(?:batterie|niveau de (?:la )?batterie|quel est (?:le )?niveau de (?:la )?batterie|etat de (?:la )?batterie|combien de batterie)$/.test(f)) {
+      return { action: "battery.status", params: {}, label: "État de la batterie" };
+    }
+    if (/^(?:infos?(?: du| de mon)? telephone|informations?(?: du| de mon)? telephone|etat du telephone|mon telephone|espace de stockage|stockage libre|stockage|quel est mon stockage)$/.test(f)) {
+      return { action: "device.info", params: {}, label: "Infos téléphone" };
+    }
+    if (/^(?:quel est le )?volume(?: actuel)?$/.test(f)) {
+      return { action: "volume.get", params: { stream: "media" }, label: "Volume actuel" };
+    }
+    m = f.match(/^(?:monte|augmente)(?: un peu)? (?:le )?(?:son|volume)(?: (?:de la |du )?(sonnerie|alarme|notification|media))?$/);
+    if (m) return { action: "volume.set", params: { mode: "up", stream: m[1] || "media" }, label: "Monter le volume" };
+    m = f.match(/^(?:baisse|diminue)(?: un peu)? (?:le )?(?:son|volume)(?: (?:de la |du )?(sonnerie|alarme|notification|media))?$/);
+    if (m) return { action: "volume.set", params: { mode: "down", stream: m[1] || "media" }, label: "Baisser le volume" };
+    if (/^(?:coupe|eteins|muet)(?: le)? (?:son|volume)$/.test(f) || /^(?:mode )?silencieux$/.test(f)) {
+      return { action: "volume.set", params: { mode: "mute", stream: "media" }, label: "Couper le son" };
+    }
+    m = f.match(/^(?:(?:mets|met|regle)(?: moi)? (?:le )?)?(?:volume|son)(?: (?:de la |du )?(sonnerie|alarme|notification|media))?(?: a| sur)? (\d{1,3})\s*%?$/);
+    if (m) {
+      return { action: "volume.set", params: { mode: "set", level: Math.min(100, parseInt(m[2], 10)), stream: m[1] || "media" }, label: "Volume " + m[2] + " %" };
+    }
+    if (/^(?:(?:mets|met|regle)(?: la)? )?luminosite (?:au )?max(?:imum)?$/.test(f)) {
+      return { action: "brightness.set", params: { level: 100 }, label: "Luminosité 100 %" };
+    }
+    if (/^(?:(?:mets|met|regle)(?: la)? )?luminosite (?:au )?min(?:imum)?$/.test(f)) {
+      return { action: "brightness.set", params: { level: 10 }, label: "Luminosité 10 %" };
+    }
+    m = f.match(/^(?:(?:mets|met|regle)(?: la)? )?luminosite(?: a| sur)? (\d{1,3})\s*%?$/);
+    if (m) {
+      return { action: "brightness.set", params: { level: Math.max(1, Math.min(100, parseInt(m[1], 10))) }, label: "Luminosité " + m[1] + " %" };
+    }
+    if (/^(?:mon agenda|agenda|mon calendrier|calendrier|mes evenements|liste (?:mes |les )?evenements|prochains evenements)$/.test(f)) {
+      return { action: "calendar.list", params: {}, label: "Calendrier" };
+    }
+    m = f.match(/^(?:ajoute|cree|planifie)(?: un)? evenement (.+)$/);
+    if (m) {
+      var evStart = f.length - m[1].length;
+      var evRaw = p.raw.slice(evStart);
+      var evTime = parseReminder(p, m[1], evRaw, now);
+      if (evTime && evTime.action === "reminder.add") {
+        return { action: "calendar.add", params: { title: evTime.params.text, atMs: evTime.params.atMs }, label: "Événement : " + evTime.params.text };
+      }
+      return { action: "calendar.add", params: { title: clean(evRaw), atMs: now + 3600000 }, label: "Événement : " + clean(evRaw) };
+    }
+    m = f.match(/^(?:partage|envoyer en partage)(?: le texte)? (.+)$/);
+    if (m) {
+      var shTxt = clean(p.raw.slice(f.length - m[1].length));
+      return { action: "share.text", params: { text: shTxt }, label: "Partager un texte" };
+    }
+    m = f.match(/^(?:ouvre|va sur|affiche) (https?:\/\/\S+)$/);
+    if (m) {
+      var url = clean(p.raw.slice(f.length - m[1].length));
+      return { action: "url.open", params: { url: url }, label: "Ouvrir " + url };
+    }
+
     m = f.match(/^(?:ouvre|ouvrir|va dans|affiche)(?: les| le| la)? (?:reglages|parametres|settings|options)(?: (?:du |de la |de l |de |d |des )?(.*))?$/);
     if (m) {
       var what = m[1] || "";
@@ -404,8 +468,10 @@
       var digits = m[1].replace(/\s+/g, "");
       return { action: "dial", params: { number: digits }, label: "Composer " + digits };
     }
-    if (/^(?:appelle|appeler|telephone a|telephoner a)\s+\S/.test(f)) {
-      return { say: "Je ne peux composer que des numéros pour l'instant (je n'accède pas à tes contacts). Exemple : « appelle 242 06 123 45 67 »." };
+    m = f.match(/^(?:appelle|appeler|telephone a|telephoner a)\s+(.+)$/);
+    if (m) {
+      var contactName = clean(p.raw.slice(f.length - m[1].length));
+      return { action: "contact.call", params: { name: contactName }, label: "Appeler " + contactName };
     }
 
     m = f.match(/^(?:ouvre|ouvrir|lance|lancer|demarre|demarrer)(?: moi)?(?: l application| l appli| l app| l| le| la| les)? (.+)$/);

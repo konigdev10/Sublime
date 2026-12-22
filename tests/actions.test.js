@@ -69,7 +69,19 @@ test("téléphone : applis, réglages, lampe, minuteur, alarme, composeur", () =
   assert.ok(P("minuteur bientôt").say);
   is("réveille-moi à 6h30", "alarm.set", { hour: 6, minute: 30 });
   is("appelle 242 06 123 45 67", "dial", { number: "242061234567" });
-  assert.ok(P("appelle maman").say);
+  is("appelle maman", "contact.call", { name: "maman" });
+  is("cherche contact Jean", "contact.find", { query: "Jean" });
+  is("batterie", "battery.status");
+  is("infos téléphone", "device.info");
+  is("volume 60%", "volume.set", { mode: "set", level: 60 });
+  is("monte le son", "volume.set", { mode: "up" });
+  is("baisse le son", "volume.set", { mode: "down" });
+  is("coupe le son", "volume.set", { mode: "mute" });
+  is("luminosité 50%", "brightness.set", { level: 50 });
+  is("mon agenda", "calendar.list");
+  is("ajoute un événement Réunion demain à 10h", "calendar.add", { title: "Réunion" });
+  is("partage Bonjour tout le monde", "share.text", { text: "Bonjour tout le monde" });
+  is("ouvre https://google.com", "url.open", { url: "https://google.com" });
 });
 
 test("rappels : durée relative, heure absolue, demain", () => {
