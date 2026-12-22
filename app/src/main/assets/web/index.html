@@ -31,7 +31,7 @@
     </div>
   </div>
   <div class="header-actions">
-    <span class="badge">Hors ligne</span>
+    <span class="badge" id="mode-badge">Hors ligne</span>
     <button type="button" id="open-settings" class="icon-btn header-icon-btn" aria-label="Réglages et permissions" title="Réglages et permissions">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -94,6 +94,32 @@
       <h2 id="settings-title">Réglages et permissions</h2>
     </div>
     <div class="settings-body" id="settings">
+      <div class="settings-card">
+        <div class="settings-card-title">Intelligence Artificielle (OpenRouter)</div>
+        <label class="check"><span>Activer l'IA OpenRouter</span><input type="checkbox" id="ai-enabled"></label>
+        <div class="field">
+          <label for="ai-key">Clé API OpenRouter</label>
+          <input type="password" id="ai-key" autocomplete="off" placeholder="sk-or-v1-...">
+          <span class="field-hint" id="ai-key-status">Aucune clé enregistrée</span>
+        </div>
+        <div class="field">
+          <label for="ai-model">Modèle IA</label>
+          <input type="text" id="ai-model" list="ai-models" value="google/gemini-2.5-flash" autocomplete="off" placeholder="google/gemini-2.5-flash">
+          <datalist id="ai-models">
+            <option value="google/gemini-2.5-flash"></option>
+            <option value="google/gemini-2.0-flash-exp:free"></option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free"></option>
+            <option value="deepseek/deepseek-chat-v3-0324:free"></option>
+            <option value="openai/gpt-4o-mini"></option>
+            <option value="anthropic/claude-3.5-haiku"></option>
+          </datalist>
+        </div>
+        <div class="row">
+          <button type="button" id="ai-save" class="pick-btn ai-save-btn">Enregistrer l'IA</button>
+          <button type="button" id="ai-clear-key" class="ghost-danger-btn" hidden>Supprimer la clé</button>
+        </div>
+        <p class="note" id="ai-status">Pour les commandes rapides (lampe, batterie, fichiers…), Sublime agit localement. Pour tout le reste, il interroge OpenRouter.</p>
+      </div>
       <div class="settings-card">
         <div class="row">
           <button type="button" id="pick" class="pick-btn">Choisir le dossier de travail</button>

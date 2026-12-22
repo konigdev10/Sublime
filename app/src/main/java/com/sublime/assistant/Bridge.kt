@@ -194,6 +194,33 @@ class Bridge(private val act: MainActivity, private val webView: WebView) {
             }
 
             "journal.get" -> finish(Res.ok(journal.last(p.optInt("n", 10).coerceIn(1, 50))))
+            "ai.get" -> finish(Res.ok("", prefs.snapshot()))
+            "ai.config" -> {
+                if (p.has("enabled")) prefs.setAiEnabled(p.optBoolean("enabled", false))
+                if (p.has("model")) prefs.setAiModel(p.optString("model", Prefs.DEFAULT_AI_MODEL))
+                if (p.optBoolean("clearKey", false)) {
+                    prefs.setAiApiKey("")
+                    prefs.setAiEnabled(false)
+                } else if (p.has("apiKey")) {
+                    val key = p.optString("apiKey", "").trim()
+                    if (key.isNotEmpty()) prefs.setAiApiKey(key)
+                }
+                val note = if (prefs.aiEnabled() && prefs.aiApiKey().isNotEmpty()) {
+                    "IA OpenRouter activée (" + prefs.aiModel() + ")."
+                } else if (prefs.aiEnabled() && prefs.aiApiKey().isEmpty()) {
+                    "Ajoute une clé API OpenRouter pour activer l'IA."
+                } else {
+                    "Réglages IA enregistrés (mode hors ligne actif)."
+                }
+                finish(Res.ok(note, prefs.snapshot()))
+            }
+            "ai.ask" -> {
+                val msg = p.optString("message", "").trim()
+                if (msg.isEmpty()) throw OpError("Message vide.")
+                if (!prefs.aiEnabled()) throw OpError("L'IA OpenRouter est désactivée dans ⚙️ Réglages.")
+                val answer = OpenRouter.ask(prefs, msg, p.optJSONArray("history"), cancel)
+                finish(Res.ok(answer))
+            }
             "perm.get" -> {
                 val sb = StringBuilder("Permissions de Sublime :\n")
                 for (g in Prefs.GROUPS) {
@@ -214,12 +241,13 @@ class Bridge(private val act: MainActivity, private val webView: WebView) {
     }
 
     private fun logAction(action: String, p: JSONObject, r: Res) {
-        if (action == "perm.get" || action == "journal.get" || action == "fs.info") return
-        val keys = listOf("path", "dest", "newName", "name", "query", "ext", "prefix", "which", "seconds", "hour", "minute", "dry")
+        if (action == "perm.get" || action == "journal.get" || action == "fs.info" || action == "ai.get") return
+        val keys = listOf("path", "dest", "newName", "name", "query", "ext", "prefix", "which", "seconds", "hour", "minute", "dry", "model")
         val parts = ArrayList<String>()
         for (k in keys) if (p.has(k)) parts.add(k + "=" + p.opt(k))
         if (action == "dial") parts.add("numéro=…" + p.optString("number", "").takeLast(3))
         if (action == "perm.set") parts.add(p.optString("key", "") + "=" + p.optBoolean("value", true))
+        if (action == "ai.config") parts.add("enabled=" + p.optBoolean("enabled", false))
         if (!r.ok) parts.add("→ " + r.text.take(80))
         journal.add(action, parts.joinToString(" "), r.ok)
     }

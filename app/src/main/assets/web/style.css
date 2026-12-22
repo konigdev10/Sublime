@@ -103,6 +103,12 @@ h1 {
   text-overflow: ellipsis;
 }
 
+.badge.ai-on {
+  color: #e8f0fe;
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.28), rgba(155, 114, 203, 0.28));
+  border-color: rgba(168, 199, 250, 0.48);
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -472,6 +478,76 @@ input:focus-visible {
   padding: 14px 16px;
 }
 
+.settings-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: 0.01em;
+  margin-bottom: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.field label {
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: #fff;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.field input:focus {
+  border-color: rgba(168, 199, 250, 0.6);
+  outline: none;
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ai-save-btn {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.ai-save-btn:hover {
+  background: #5391f5;
+}
+
+.ghost-danger-btn {
+  background: transparent;
+  border: 1px solid rgba(242, 139, 130, 0.3);
+  color: var(--danger);
+  border-radius: var(--radius-pill);
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ghost-danger-btn:hover {
+  background: var(--danger-bg);
+}
+
+.ghost-danger-btn[hidden] {
+  display: none;
+}
+
 .settings-body .row {
   display: flex;
   gap: 10px;
@@ -667,7 +743,13 @@ input:focus-visible {
   .composer {
     padding: 5px 6px 5px 14px;
   }
-  .header-actions {
+  .badge.ai-on {
+  color: #e8f0fe;
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.28), rgba(155, 114, 203, 0.28));
+  border-color: rgba(168, 199, 250, 0.48);
+}
+
+.header-actions {
   display: flex;
   align-items: center;
   gap: 8px;

@@ -19,6 +19,7 @@
     }
   });
   var lastReply = "", busy = false;
+  var aiState = { enabled: false, hasKey: false, model: "google/gemini-2.5-flash" };
 
   /* ---------- pont Android ---------- */
   var pending = {}, seq = 0;
@@ -155,6 +156,21 @@
     if (o.text) { lastReply = o.text; if (o.kind === "reply") maybeSpeak(o.text); }
   }
 
+  async function runAi(text) {
+    var history = engine.getHistory().slice(-12);
+    engine.record("user", text);
+    renderAll();
+    setBusy(true);
+    setStatus("Sublime réfléchit… (Arrêt pour interrompre)");
+    var r = await nativeCall("ai.ask", { message: text, history: history });
+    setBusy(false);
+    var msg = r.ok ? (r.text || "Réponse vide.") : ("Impossible : " + r.text);
+    engine.record("bot", msg);
+    renderAll();
+    lastReply = msg;
+    if (r.ok) maybeSpeak(msg);
+  }
+
   async function submit(text) {
     text = String(text || "").trim();
     if (!text) return;
@@ -162,8 +178,13 @@
     var intent = core.parse(text);
     var a = null;
     if (intent.name === "inconnu" || intent.name === "rappel") a = Actions.parse(text, Date.now());
-    if (a) await runAction(text, a);
-    else await runLocal(text);
+    if (a) {
+      await runAction(text, a);
+    } else if (intent.name === "inconnu" && aiState.enabled && aiState.hasKey) {
+      await runAi(text);
+    } else {
+      await runLocal(text);
+    }
   }
 
   form.addEventListener("submit", function (e) {
@@ -214,10 +235,46 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !settingsView.hidden && dlg.hidden) closeSettings(); });
   }
   var permBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-perm]"));
+  var aiEnabledBox = $("ai-enabled"), aiKeyInput = $("ai-key"), aiModelInput = $("ai-model");
+  var aiKeyStatus = $("ai-key-status"), aiStatusEl = $("ai-status"), aiClearKeyBtn = $("ai-clear-key"), modeBadge = $("mode-badge");
   function refreshPerms(data) {
     if (!data) return;
     permBoxes.forEach(function (b) { var k = b.getAttribute("data-perm"); if (k in data) b.checked = !!data[k]; });
     $("folder").textContent = data.folder ? "Dossier : " + data.folder : "Aucun dossier choisi";
+    if ("aiEnabled" in data) aiState.enabled = !!data.aiEnabled;
+    if ("aiHasKey" in data) aiState.hasKey = !!data.aiHasKey;
+    if ("aiModel" in data && data.aiModel) aiState.model = data.aiModel;
+    if (aiEnabledBox) aiEnabledBox.checked = aiState.enabled;
+    if (aiModelInput && aiState.model) aiModelInput.value = aiState.model;
+    if (aiKeyStatus) aiKeyStatus.textContent = aiState.hasKey ? "Clé API enregistrée (masquée par sécurité)" : "Aucune clé enregistrée";
+    if (aiClearKeyBtn) aiClearKeyBtn.hidden = !aiState.hasKey;
+    if (modeBadge) {
+      var active = aiState.enabled && aiState.hasKey;
+      modeBadge.textContent = active ? "IA active" : "Hors ligne";
+      modeBadge.classList.toggle("ai-on", active);
+    }
+  }
+  var aiSaveBtn = $("ai-save");
+  if (aiSaveBtn) {
+    aiSaveBtn.addEventListener("click", async function () {
+      var payload = {
+        enabled: aiEnabledBox ? !!aiEnabledBox.checked : false,
+        model: aiModelInput ? aiModelInput.value.trim() : "google/gemini-2.5-flash"
+      };
+      var typedKey = aiKeyInput ? aiKeyInput.value.trim() : "";
+      if (typedKey) payload.apiKey = typedKey;
+      var r = await nativeCall("ai.config", payload);
+      if (aiKeyInput && typedKey && r.ok) aiKeyInput.value = "";
+      if (r.data) refreshPerms(r.data);
+      if (aiStatusEl) aiStatusEl.textContent = r.ok ? r.text : ("Impossible : " + r.text);
+    });
+  }
+  if (aiClearKeyBtn) {
+    aiClearKeyBtn.addEventListener("click", async function () {
+      var r = await nativeCall("ai.config", { clearKey: true });
+      if (r.data) refreshPerms(r.data);
+      if (aiStatusEl) aiStatusEl.textContent = r.ok ? "Clé API supprimée." : ("Impossible : " + r.text);
+    });
   }
   permBoxes.forEach(function (b) {
     b.addEventListener("change", function () {
