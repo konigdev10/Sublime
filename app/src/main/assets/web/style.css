@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;background:#101722;color:#edf2f8;font:16px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:20px;border-bottom:1px solid #263447}
+.mark{width:48px;height:48px;border-radius:15px;background:#3679c9;display:grid;place-items:center;font-size:27px;font-weight:800}
+h1{margin:0;letter-spacing:3px}
+header p{margin:3px 0;color:#9fb0c5;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+#chat{min-height:55vh;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.bubble{padding:13px 15px;border-radius:15px;max-width:90%;white-space:pre-wrap;line-height:1.45;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#285f9d}
+.bot{align-self:flex-start;background:#1b2a3c}
+form{display:flex;gap:8px;position:sticky;bottom:0;background:#101722;padding:8px 0;z-index:2}
+.bubble{scroll-margin-bottom:84px}
+input{min-width:0;flex:1;background:#1b2a3c;border:1px solid #34465d;color:#fff;border-radius:12px;padding:14px;font-size:16px}
+button{border:0;border-radius:12px;padding:12px;background:#3679c9;color:#fff;font-weight:600;font-size:15px}
+button:focus-visible,input:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{background:#26384e}
+.banner{background:#4a3a12;border:1px solid #8a6d1c;color:#ffe9a8;padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:14px;line-height:1.4}
+.status{min-height:20px;font-size:13px;color:#9fb0c5;margin:10px 0 0}
+.note{font-size:12px;color:#91a2b7;line-height:1.4;margin-top:12px}
+.confirm{position:fixed;inset:0;background:rgba(5,9,15,.72);display:grid;place-items:center;padding:16px;z-index:10}
+.confirm[hidden]{display:none}
+.confirm-box{background:#1b2a3c;border:1px solid #34465d;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.confirm-box p{margin:0 0 16px;line-height:1.45;white-space:pre-wrap}
+.confirm-actions{display:flex;gap:8px;justify-content:flex-end}
+#confirm-no{background:#26384e}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{background:#1b2a3c;border:1px solid #34465d;font-weight:500;font-size:14px;padding:9px 12px}
+#stop{background:#a33a3a}
+#mic[hidden]{display:none}
+.settings{margin-top:14px;background:#142030;border:1px solid #263447;border-radius:14px;padding:10px 14px}
+.settings summary{cursor:pointer;font-weight:600;padding:6px 0}
+.settings label.check{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:15px}
+.settings input[type=checkbox]{flex:none;width:22px;height:22px;padding:0}
+.settings .row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.settings .folder{font-size:14px;color:#9fb0c5;overflow-wrap:anywhere}
+.settings button{background:#26384e}

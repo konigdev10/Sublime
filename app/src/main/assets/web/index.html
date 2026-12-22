@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101722">
+<title>Sublime</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="mark" aria-hidden="true">S</div>
+  <div><h1>SUBLIME</h1><p>Assistant personnel • 100 % local, sans Internet</p></div>
+</header>
+<main>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <section id="chat" aria-live="polite" aria-label="Conversation"></section>
+  <div class="chips">
+    <button type="button" data-say="aide">Aide</button>
+    <button type="button" data-say="liste mes fichiers">Mes fichiers</button>
+    <button type="button" data-say="mes rappels">Mes rappels</button>
+    <button type="button" data-say="journal">Journal</button>
+  </div>
+  <form id="form">
+    <input id="message" autocomplete="off" placeholder="Écris à Sublime…" aria-label="Message">
+    <button type="button" id="mic" aria-label="Parler">Micro</button>
+    <button type="submit">Envoyer</button>
+  </form>
+  <div class="actions">
+    <button id="stop" type="button">Arrêt</button>
+    <button id="voice" type="button">Lire / arrêter la lecture</button>
+    <button id="clear" type="button">Effacer la conversation</button>
+  </div>
+  <p id="status" class="status" role="status"></p>
+
+  <details class="settings" id="settings">
+    <summary>Réglages et permissions</summary>
+    <div class="row">
+      <button type="button" id="pick">Choisir le dossier de travail</button>
+      <span class="folder" id="folder">Aucun dossier choisi</span>
+    </div>
+    <p class="note">Sublime ne touche qu'à ce dossier. Choisis ou crée un sous-dossier (par exemple « Sublime » dans Documents). Android refuse parfois les dossiers racine comme « Téléchargements ».</p>
+    <label class="check"><input type="checkbox" data-perm="files"> Fichiers (lister, renommer, déplacer…)</label>
+    <label class="check"><input type="checkbox" data-perm="apps"> Applications, réglages, lampe</label>
+    <label class="check"><input type="checkbox" data-perm="reminders"> Rappels, minuteur, alarme</label>
+    <label class="check"><input type="checkbox" data-perm="calls"> Ouvrir le composeur d'appel</label>
+    <label class="check"><input type="checkbox" data-perm="voice"> Voix (lecture et micro)</label>
+    <label class="check"><input type="checkbox" id="autovoice"> Lire les réponses à voix haute</label>
+  </details>
+  <p class="note">Aucune connexion Internet : rien ne quitte ton téléphone. Les suppressions vont d'abord à la corbeille. Toute action est inscrite dans le journal.</p>
+</main>
+<div id="confirm" class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" hidden>
+  <div class="confirm-box">
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirm-no">Annuler</button>
+      <button type="button" id="confirm-yes">Confirmer</button>
+    </div>
+  </div>
+</div>
+<script src="core.js"></script>
+<script src="actions.js"></script>
+<script src="app-android.js"></script>
+</body>
+</html>
